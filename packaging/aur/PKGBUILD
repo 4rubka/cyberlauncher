@@ -1,0 +1,29 @@
+# Maintainer: _4rubka_
+pkgname=cyberlauncher-bin
+_pkgname=cyberlauncher
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="CyberClient launcher for Minecraft — Cyberpunk Edgerunners Edition"
+arch=('x86_64')
+url="https://github.com/_4rubka_/cyberlauncher"
+license=('GPL-3.0-or-later')
+# webkit2gtk-4.1 + the usual Tauri/WebKit runtime deps.
+depends=('webkit2gtk-4.1' 'gtk3' 'libappindicator-gtk3' 'librsvg' 'openssl')
+provides=('cyberlauncher')
+conflicts=('cyberlauncher')
+options=('!strip')
+
+# ── Point this at a real GitHub Release asset once you publish one. ─────────────
+# The .deb that `npm run tauri build` produces already contains the binary,
+# resources (the bundled cyberclient.jar), the .desktop entry and all icons,
+# so the simplest release asset to attach is exactly that .deb.
+source=("${_pkgname}-${pkgver}.deb::${url}/releases/download/v${pkgver}/CyberLauncher_${pkgver}_amd64.deb")
+sha256sums=('SKIP')   # replace SKIP with the real checksum when you cut a release
+
+package() {
+    # The Tauri .deb already lays everything out under the correct FHS paths
+    # (/usr/bin, /usr/lib, /usr/share/applications, /usr/share/icons …), so we
+    # just pull its data archive straight out of the .deb into $pkgdir.
+    # bsdtar (libarchive) reads the ar-wrapped .deb and the nested tar in one go.
+    bsdtar -xOf "${_pkgname}-${pkgver}.deb" data.tar.gz | bsdtar -xf - -C "${pkgdir}"
+}

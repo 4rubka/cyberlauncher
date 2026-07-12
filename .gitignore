@@ -1,0 +1,19 @@
+/node_modules/
+/public/build/
+/dist
+/tauri
+
+# Rust / Tauri build output
+/src-tauri/target/
+
+.DS_Store
+.env
+
+# Editor/IDE local config — not part of the project
+.idea/
+.vscode/
+.claude/
+
+# NOTE: src-tauri/resources/cyberclient.jar is intentionally NOT ignored — it must be
+# committed (track it with Git LFS: `git lfs track "src-tauri/resources/*.jar"`) so the
+# GitHub Actions build can bundle it.

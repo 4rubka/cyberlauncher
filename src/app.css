@@ -1,0 +1,64 @@
+@font-face {
+    font-family: "Inter";
+    font-weight: 600;
+    src: url("font/Inter-Bold.ttf");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 500;
+    src: url("font/Inter-Medium.ttf");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 400;
+    src: url("font/Inter-Regular.ttf");
+}
+
+:root {
+    /* CyberClient — Cyberpunk Edgerunners design system */
+    --surface-color: #050508;
+    --text-color: #F8F9FA;
+    --text-dimmed-color: #8A8B92;
+    --accent-color: #D9C63A;       /* Neon Yellow */
+    --accent-hover-color: #FF003C; /* Neon Red */
+    --success-color: #39FF14;
+    --error-color: #FF003C;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-appearance: none;
+}
+
+*:focus {
+    outline: none;
+}
+
+body {
+    background: transparent;
+    font-family: "Inter", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    user-select: none;
+    color-scheme: dark;
+    height: 100%;
+    overflow: hidden;
+}
+
+::selection {
+    background-color: rgba(217, 198, 58, 0.35);
+    color: #F8F9FA;
+}
+
+::-webkit-scrollbar {
+    width: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #D9C63A;
+    border-radius: 5px;
+}

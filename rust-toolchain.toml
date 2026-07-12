@@ -1,0 +1,5 @@
+# CyberLauncher (like upstream) relies on nightly-only features
+# (portable_simd via simdnbt, error_generic_member_access via thiserror 2.0).
+# The CI builds with nightly; pin it here so local builds match.
+[toolchain]
+channel = "nightly"
