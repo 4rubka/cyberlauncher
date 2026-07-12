@@ -107,11 +107,15 @@ impl ClientAccountAuthenticator {
         let (code, state) = Self::wait_for_code(listener).await?;
 
         debug!("OAuth returned the following code:\n{}\n", code.secret());
-        debug!(
-            "OAuth returned the following state:\n{} (expected `{}`)\n",
-            state.secret(),
-            csrf_state.secret()
-        );
+
+        // CSRF protection: the callback must echo back the exact state we generated for
+        // this flow. Without this check an attacker could start their own OAuth flow, get
+        // the victim to open the resulting redirect (e.g. via a crafted link), and have the
+        // victim's local listener pick up an authorization code that was never intended for
+        // them - the OAuth "confused deputy" attack the state parameter exists to prevent.
+        if state.secret() != csrf_state.secret() {
+            bail!("OAuth state mismatch - possible CSRF attempt, aborting login");
+        }
 
         let token = client
             .exchange_code(code)

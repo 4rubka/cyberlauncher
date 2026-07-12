@@ -182,14 +182,20 @@ async fn try_network_update(dest: &Path) -> bool {
         }
     };
 
+    // A build we can't verify is a build we won't run - require the server to advertise a
+    // SHA1 rather than silently skipping the integrity check (which would let a compromised
+    // or misconfigured update endpoint push an unverified jar straight into the game).
+    let Some(remote_sha) = meta.sha1.clone() else {
+        info!("Update API did not provide a SHA1 for v{}; using bundled jar", meta.version);
+        return false;
+    };
+
     // Already have this exact build cached? Skip the (large) download.
-    if let Some(remote_sha) = &meta.sha1 {
-        if dest.exists() {
-            if let Ok(local_sha) = sha1sum(&dest.to_path_buf()) {
-                if &local_sha == remote_sha {
-                    info!("CyberClient v{} already up to date", meta.version);
-                    return true;
-                }
+    if dest.exists() {
+        if let Ok(local_sha) = sha1sum(&dest.to_path_buf()) {
+            if local_sha == remote_sha {
+                info!("CyberClient v{} already up to date", meta.version);
+                return true;
             }
         }
     }
@@ -219,15 +225,13 @@ async fn try_network_update(dest: &Path) -> bool {
         return false;
     }
 
-    // Verify integrity; a corrupt download must not be launched.
-    if let Some(remote_sha) = &meta.sha1 {
-        match sha1sum(&dest.to_path_buf()) {
-            Ok(local_sha) if &local_sha == remote_sha => {}
-            _ => {
-                info!("Updated jar failed SHA1 check; falling back to bundled jar");
-                let _ = fs::remove_file(dest).await;
-                return false;
-            }
+    // Verify integrity; a corrupt (or tampered) download must not be launched.
+    match sha1sum(&dest.to_path_buf()) {
+        Ok(local_sha) if local_sha == remote_sha => {}
+        _ => {
+            info!("Updated jar failed SHA1 check; falling back to bundled jar");
+            let _ = fs::remove_file(dest).await;
+            return false;
         }
     }
 
@@ -398,11 +402,16 @@ pub(crate) async fn search_and_install_mod(
         .await
         .map_err(|e| format!("Failed to read \"{}\": {:?}", hit.title, e))?;
 
+    // `file.filename` comes from Modrinth's API response, not something we generated -
+    // sanitize it before using it in a filesystem path so a crafted response (e.g. containing
+    // "../..") can't write outside the mods directory.
+    let safe_filename = sanitize_filename::sanitize(&file.filename);
+
     let mod_custom_path = custom_mods_dir(&branch, &mc_version);
     fs::create_dir_all(&mod_custom_path)
         .await
         .map_err(|e| format!("unable to create custom mods directory: {:?}", e))?;
-    fs::write(mod_custom_path.join(&file.filename), bytes)
+    fs::write(mod_custom_path.join(&safe_filename), bytes)
         .await
         .map_err(|e| format!("unable to save \"{}\": {:?}", hit.title, e))?;
 
