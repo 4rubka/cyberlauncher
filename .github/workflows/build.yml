@@ -21,10 +21,11 @@ jobs:
         include:
           - platform: windows-latest        # -> .exe (NSIS) + .msi (WiX)
           - platform: ubuntu-22.04           # -> .deb + .AppImage + .rpm
-          - platform: macos-latest           # -> .dmg + .app  (Apple Silicon)
-            args: '--target aarch64-apple-darwin'
-          - platform: macos-13               # -> .dmg + .app  (Intel)
-            args: '--target x86_64-apple-darwin'
+          # A single universal binary covers both Apple Silicon and Intel Macs - no need
+          # for a separate macos-13 (Intel) runner, which GitHub has been retiring/rationing
+          # and can queue for hours with no worker ever picked up.
+          - platform: macos-latest           # -> universal .dmg + .app (Apple Silicon + Intel)
+            args: '--target universal-apple-darwin'
     runs-on: ${{ matrix.platform }}
 
     steps:
